@@ -3,15 +3,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from logging import getLogger
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from zx.core import Is, Who, required
+from zx.core import Is, Who, required, to_ascii
 from zx.lib.serial.errors import RegistryError
 
 if TYPE_CHECKING:
     from zx.lib.serial.json import JSONType
 
-SerializerFunction = Callable[[object], "JSONType"]
+SerializerFunction = Callable[[Any], "JSONType"]
 SerializerDecorator = Callable[[SerializerFunction], SerializerFunction]
 
 SERIALIZER_REGISTRY: dict[type, SerializerFunction] = {}
@@ -29,7 +29,7 @@ def serializer(
         classes[1],
     )
 
-    def name(obj: object) -> str:
+    def name(obj: Any) -> str:
         return f"{Who.Addr(obj)}({Who.File(obj)})"
 
     def serialize(func: SerializerFunction) -> SerializerFunction:
@@ -37,7 +37,11 @@ def serializer(
         order = [classes[0]] if direct_call else classes
         for cls in order:
             if isinstance(cls, bytes | str):
-                cls = required(cls)  # noqa: PLW2901
+                cls = required(to_ascii(cls))  # noqa: PLW2901
+
+            if not isinstance(cls, type):
+                msg = f"serializer target is not a class: {Who.Cast(cls)}"
+                raise RegistryError(msg)
 
             if cls in SERIALIZER_REGISTRY:
                 registered = SERIALIZER_REGISTRY[cls]
