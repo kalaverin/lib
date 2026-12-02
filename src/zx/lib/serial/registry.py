@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from logging import getLogger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from zx.core import Is, Who, required, to_ascii
 from zx.lib.serial.errors import RegistryError
@@ -72,7 +72,10 @@ def serializer(
         )
         return func
 
-    return serialize(classes[1]) if direct_call else serialize
+    if direct_call:
+        return serialize(cast("SerializerFunction", classes[1]))
+    return serialize
+
 
 
 @serializer(Path)

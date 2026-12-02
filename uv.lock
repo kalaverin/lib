@@ -1444,7 +1444,7 @@ wheels = [
 
 [[package]]
 name = "kalib"
-version = "1.0.10"
+version = "1.0.11"
 source = { editable = "." }
 default-groups = []
 dependencies = [
