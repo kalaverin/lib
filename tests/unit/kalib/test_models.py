@@ -9,7 +9,6 @@ from typing import Any
 import orjson
 import pytest
 from faker import Faker
-from serde import SerdeError
 
 from zx.lib import models
 

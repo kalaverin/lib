@@ -317,4 +317,6 @@ class Lock(RedisLock):
         except LockNotOwnedError:
             if exc_type is None:
                 raise
-            logger.warning("lock lost before release", extra={"lock": self.name})
+            logger.warning(
+                "lock lost before release", extra={"lock": self.name},
+            )

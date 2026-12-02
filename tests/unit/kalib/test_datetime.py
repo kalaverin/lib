@@ -1134,7 +1134,8 @@ def test_dt_iso_with_tz_and_timespec_kwargs(
     ids=TO_STR_TIMESPEC_IDS,
 )
 def test_dt_to_str_timespec_variants(
-    timespec: TimeSpec, expected: str,
+    timespec: TimeSpec,
+    expected: str,
 ) -> None:
     """
     Given: a dt at a fixed UTC instant.

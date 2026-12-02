@@ -616,7 +616,9 @@ def test_flag_changed_poll_argument_caps_every_sleep(
         the first.
     """
     # --- Arrange ---
-    flag = Flag(fake.word(), client=fake_redis(), blocked=False, poll=FLAG_POLL)
+    flag = Flag(
+        fake.word(), client=fake_redis(), blocked=False, poll=FLAG_POLL,
+    )
     sleeps: list[float] = []
     monkeypatch.setattr("zx.lib.redis.sleep", sleeps.append)
     ticks = iter(
@@ -916,11 +918,15 @@ def test_lock_wait_for_message_accepts_str_data_against_bytes_unlock(
     Then: the slice resolves True — regression pin for bugs/zx.lib/027.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     pubsub = _StubPubSub([{"type": "message", "data": UNLOCK_MESSAGE_TEXT}])
 
     # --- Act / Assert ---
-    assert lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True  # noqa: SLF001
+    assert (
+        lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True
+    )
 
 
 def test_lock_wait_for_message_foreign_payload_returns_false(
@@ -934,7 +940,9 @@ def test_lock_wait_for_message_foreign_payload_returns_false(
         seam never loops over the stream.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     pubsub = _StubPubSub(
         [
             {"type": "message", "data": fake.word()},
@@ -943,12 +951,16 @@ def test_lock_wait_for_message_foreign_payload_returns_false(
     )
 
     # --- Act ---
-    result = lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT)  # noqa: SLF001
+    result = lock._wait_for_message(
+        pubsub, timeout=SEAM_TIMEOUT,
+    )
 
     # --- Assert ---
     assert result is False
     assert len(pubsub.calls) == SINGLE_CALL
-    assert pubsub._messages, "single slice must leave later frames untouched"  # noqa: SLF001
+    assert (
+        pubsub._messages
+    ), "single slice must leave later frames untouched"
 
 
 def test_lock_wait_for_message_silent_pubsub_returns_false(
@@ -962,11 +974,15 @@ def test_lock_wait_for_message_silent_pubsub_returns_false(
         just reports the empty read.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     pubsub = _StubPubSub([])
 
     # --- Act / Assert ---
-    assert lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is False  # noqa: SLF001
+    assert (
+        lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is False
+    )
 
 
 def test_lock_wait_for_message_condition_false_returns_false(
@@ -989,7 +1005,9 @@ def test_lock_wait_for_message_condition_false_returns_false(
     pubsub = _StubPubSub([{"type": "message", "data": UNLOCK_MESSAGE_TEXT}])
 
     # --- Act ---
-    result = lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT)  # noqa: SLF001
+    result = lock._wait_for_message(
+        pubsub, timeout=SEAM_TIMEOUT,
+    )
 
     # --- Assert ---
     assert result is False
@@ -1018,7 +1036,9 @@ def test_lock_wait_for_message_caps_get_message_timeout_at_poll(
     pubsub = _StubPubSub([])
 
     # --- Act ---
-    result = lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT)  # noqa: SLF001
+    result = lock._wait_for_message(
+        pubsub, timeout=SEAM_TIMEOUT,
+    )
 
     # --- Assert ---
     assert result is False
@@ -1338,14 +1358,18 @@ def test_lock_wait_for_message_bytes_data_against_str_unlock(
     Then: the bytes data decodes against the str expectation — True.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     lock.unlock_message = UNLOCK_MESSAGE_TEXT
     pubsub = _StubPubSub(
         [{"type": "message", "data": UNLOCK_MESSAGE_TEXT.encode()}],
     )
 
     # --- Act / Assert ---
-    assert lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True  # noqa: SLF001
+    assert (
+        lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True
+    )
 
 
 def test_lock_wait_for_message_non_message_type_returns_false(
@@ -1359,7 +1383,9 @@ def test_lock_wait_for_message_non_message_type_returns_false(
         pmessage frames do not resolve the wait.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     pubsub = _StubPubSub(
         [
             {"type": "pmessage", "data": UNLOCK_MESSAGE_TEXT.encode()},
@@ -1368,7 +1394,9 @@ def test_lock_wait_for_message_non_message_type_returns_false(
     )
 
     # --- Act ---
-    result = lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT)  # noqa: SLF001
+    result = lock._wait_for_message(
+        pubsub, timeout=SEAM_TIMEOUT,
+    )
 
     # --- Assert ---
     assert result is False
@@ -1390,7 +1418,9 @@ def test_lock_context_clean_exit_calls_release(
     Then: release ran exactly once.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     releases: list[bool] = []
     monkeypatch.setattr(lock, "release", lambda: releases.append(True))
 
@@ -1413,7 +1443,9 @@ def test_lock_context_body_error_still_releases(
     Then: the original exception propagates and release still ran.
     """
     # --- Arrange ---
-    lock = Lock(fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT)
+    lock = Lock(
+        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+    )
     releases: list[bool] = []
     monkeypatch.setattr(lock, "release", lambda: releases.append(True))
 

@@ -77,7 +77,6 @@ def serializer(
     return serialize
 
 
-
 @serializer(Path)
 def from_pathlib(obj: Path) -> JSONType:
     return str(obj)
