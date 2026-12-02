@@ -250,6 +250,9 @@ def encode_object(  # noqa: PLR0911
     if isinstance(obj, date):
         return obj.isoformat()
 
+    if isinstance(obj, dt):
+        return dt.iso()
+
     with suppress(KeyError):
         result = SERIALIZER_REGISTRY[Is.classOf(obj)](obj)
         if result is not Nothing:
