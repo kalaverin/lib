@@ -617,7 +617,10 @@ def test_flag_changed_poll_argument_caps_every_sleep(
     """
     # --- Arrange ---
     flag = Flag(
-        fake.word(), client=fake_redis(), blocked=False, poll=FLAG_POLL,
+        fake.word(),
+        client=fake_redis(),
+        blocked=False,
+        poll=FLAG_POLL,
     )
     sleeps: list[float] = []
     monkeypatch.setattr("zx.lib.redis.sleep", sleeps.append)
@@ -919,14 +922,15 @@ def test_lock_wait_for_message_accepts_str_data_against_bytes_unlock(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     pubsub = _StubPubSub([{"type": "message", "data": UNLOCK_MESSAGE_TEXT}])
 
     # --- Act / Assert ---
-    assert (
-        lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True
-    )
+    assert lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True
 
 
 def test_lock_wait_for_message_foreign_payload_returns_false(
@@ -941,7 +945,10 @@ def test_lock_wait_for_message_foreign_payload_returns_false(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     pubsub = _StubPubSub(
         [
@@ -952,15 +959,14 @@ def test_lock_wait_for_message_foreign_payload_returns_false(
 
     # --- Act ---
     result = lock._wait_for_message(
-        pubsub, timeout=SEAM_TIMEOUT,
+        pubsub,
+        timeout=SEAM_TIMEOUT,
     )
 
     # --- Assert ---
     assert result is False
     assert len(pubsub.calls) == SINGLE_CALL
-    assert (
-        pubsub._messages
-    ), "single slice must leave later frames untouched"
+    assert pubsub._messages, "single slice must leave later frames untouched"
 
 
 def test_lock_wait_for_message_silent_pubsub_returns_false(
@@ -975,14 +981,15 @@ def test_lock_wait_for_message_silent_pubsub_returns_false(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     pubsub = _StubPubSub([])
 
     # --- Act / Assert ---
-    assert (
-        lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is False
-    )
+    assert lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is False
 
 
 def test_lock_wait_for_message_condition_false_returns_false(
@@ -1006,7 +1013,8 @@ def test_lock_wait_for_message_condition_false_returns_false(
 
     # --- Act ---
     result = lock._wait_for_message(
-        pubsub, timeout=SEAM_TIMEOUT,
+        pubsub,
+        timeout=SEAM_TIMEOUT,
     )
 
     # --- Assert ---
@@ -1037,7 +1045,8 @@ def test_lock_wait_for_message_caps_get_message_timeout_at_poll(
 
     # --- Act ---
     result = lock._wait_for_message(
-        pubsub, timeout=SEAM_TIMEOUT,
+        pubsub,
+        timeout=SEAM_TIMEOUT,
     )
 
     # --- Assert ---
@@ -1359,7 +1368,10 @@ def test_lock_wait_for_message_bytes_data_against_str_unlock(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     lock.unlock_message = UNLOCK_MESSAGE_TEXT
     pubsub = _StubPubSub(
@@ -1367,9 +1379,7 @@ def test_lock_wait_for_message_bytes_data_against_str_unlock(
     )
 
     # --- Act / Assert ---
-    assert (
-        lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True
-    )
+    assert lock._wait_for_message(pubsub, timeout=SEAM_TIMEOUT) is True
 
 
 def test_lock_wait_for_message_non_message_type_returns_false(
@@ -1384,7 +1394,10 @@ def test_lock_wait_for_message_non_message_type_returns_false(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     pubsub = _StubPubSub(
         [
@@ -1395,7 +1408,8 @@ def test_lock_wait_for_message_non_message_type_returns_false(
 
     # --- Act ---
     result = lock._wait_for_message(
-        pubsub, timeout=SEAM_TIMEOUT,
+        pubsub,
+        timeout=SEAM_TIMEOUT,
     )
 
     # --- Assert ---
@@ -1419,7 +1433,10 @@ def test_lock_context_clean_exit_calls_release(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     releases: list[bool] = []
     monkeypatch.setattr(lock, "release", lambda: releases.append(True))
@@ -1444,7 +1461,10 @@ def test_lock_context_body_error_still_releases(
     """
     # --- Arrange ---
     lock = Lock(
-        fake_redis(), fake.word(), ttl=LOCK_TTL, timeout=LOCK_WAIT_TIMEOUT,
+        fake_redis(),
+        fake.word(),
+        ttl=LOCK_TTL,
+        timeout=LOCK_WAIT_TIMEOUT,
     )
     releases: list[bool] = []
     monkeypatch.setattr(lock, "release", lambda: releases.append(True))

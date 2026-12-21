@@ -34,6 +34,12 @@ repos:
         language: system
         pass_filenames: false
 
+      - id: lint-ty
+        name: force ty
+        entry: uv run --quiet ty check --fix 'src/'
+        language: system
+        pass_filenames: false
+
       - id: check-pyrefly
         name: check pyrefly (bad code detection)
         entry: uv run --quiet pyrefly check --config etc/lint/pyrefly.toml src

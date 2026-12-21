@@ -268,8 +268,7 @@ def configure(
 
     for local_logger in (
         getLogger(),
-        *map(getLogger,
-            root.manager.loggerDict),
+        *map(getLogger, root.manager.loggerDict),
     ):
         local_logger.handlers.clear()
         local_logger.addHandler(handler)

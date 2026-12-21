@@ -318,5 +318,6 @@ class Lock(RedisLock):
             if exc_type is None:
                 raise
             logger.warning(
-                "lock lost before release", extra={"lock": self.name},
+                "lock lost before release",
+                extra={"lock": self.name},
             )
