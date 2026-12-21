@@ -10,14 +10,13 @@ from logging import (
     Filter,
     LogRecord,
     StreamHandler,
-    getLevelName,
     getLogger,
     root,
 )
+from logging import _levelToName as levelToName
 from os import getenv
-from typing import Any, TextIO, final, override
+from typing import Any, Literal, TextIO, cast, final, override
 
-import orjson
 import structlog
 from structlog import get_logger
 from structlog.dev import ConsoleRenderer, RichTracebackFormatter
@@ -49,18 +48,6 @@ __all__ = (
     "get_logger",
 )
 
-# options for orjson serialization
-# we want to sort keys, serialize dataclasses, numpy and uuid objects,
-# and use naive UTC datetimes
-
-DEFAULT_JSON_OPTIONS: int = (
-    orjson.OPT_SORT_KEYS
-    | orjson.OPT_NAIVE_UTC
-    | orjson.OPT_SERIALIZE_DATACLASS
-    | orjson.OPT_SERIALIZE_NUMPY
-    | orjson.OPT_SERIALIZE_UUID
-)
-
 # processors that will be called for each log entry before rendering
 
 DEFAULT_PROCESSORS: tuple[Processor, ...] = (
@@ -74,13 +61,40 @@ DEFAULT_PROCESSORS: tuple[Processor, ...] = (
     add_log_level,
 )
 
+type LoggingLevel = Literal[
+    "CRITICAL",
+    "FATAL",
+    "ERROR",
+    "WARN",
+    "WARNING",
+    "INFO",
+    "DEBUG",
+    "NOTSET",
+    "critical",
+    "fatal",
+    "error",
+    "warn",
+    "warning",
+    "info",
+    "debug",
+    "notset",
+]
+
+logger = structlog.get_logger()
+
 
 def frozenset_from_env(name: str) -> frozenset[str]:
     raw = getenv(name, "") or ""
     return frozenset(filter(bool, re.split(r"[^\w.*]+", raw)))
 
 
-def nothing_to_do(*_: Any, **__: Any) -> None:
+IGNORE_FILES = frozenset_from_env("LOGGING_IGNORE_FILES")
+IGNORE_MODULES = frozenset_from_env("LOGGING_IGNORE_MODULES")
+
+
+def nothing_to_do(
+    config: logging.config._DictConfigArgs | dict[str, Any],
+) -> None:
     """No-op function used to disable logging.config.dictConfig.
 
     After structlog is configured, we prevent further reconfiguration
@@ -99,18 +113,6 @@ def static_processor(fields: Mapping[str, Any]) -> Processor:
         return event_dict
 
     return processor
-
-
-def is_serializable(value: Any) -> bool:
-    try:
-        dumps(value)
-    except TypeError:
-        return False
-    return True
-
-
-IGNORE_FILES = frozenset_from_env("LOGGING_IGNORE_FILES")
-IGNORE_MODULES = frozenset_from_env("LOGGING_IGNORE_MODULES")
 
 
 @final
@@ -157,7 +159,7 @@ class SuppressSpamFilter(Filter):
 
 
 def configure(
-    level: str | int = "info",
+    level: LoggingLevel | int = "info",
     is_textual: bool = False,
     wrap_tracebacks: bool = False,
     descriptor: TextIO = sys.stdout,
@@ -174,10 +176,10 @@ def configure(
 
     # convert integer level to string name
     if isinstance(level, int):
-        level = getLevelName(level)
-
-    # in development we look for native tracebacks (with better-exceptions too)
-    # but in production we want json in the logs
+        level = cast(
+            "LoggingLevel",
+            levelToName[level].lower(),
+        )
 
     order: list[Processor] = list(processors)
 
@@ -212,21 +214,26 @@ def configure(
     # create renderer: JSON in production, colored console in development
 
     renderer: ConsoleRenderer | JSONRenderer
-
     if not is_textual:
 
         def safe_serialize(value: object, **_: Any) -> str:
             return dumps(value, on_error="name").decode()
 
         renderer = JSONRenderer(serializer=safe_serialize)
+
     elif wrap_tracebacks:
-        renderer = ConsoleRenderer(
-            colors=Is.tty,
-            exception_formatter=RichTracebackFormatter(
+        if structlog.dev.rich:
+            exception_formatter = RichTracebackFormatter(
                 extra_lines=4,
                 max_frames=20,
                 theme=getenv("PYGMENTS_THEME", "vim"),
-            ),
+            )
+        else:
+            exception_formatter = structlog.dev.plain_traceback
+
+        renderer = ConsoleRenderer(
+            colors=Is.tty,
+            exception_formatter=exception_formatter,
         )
     else:
         renderer = ConsoleRenderer()
@@ -259,20 +266,25 @@ def configure(
 
     handler.setFormatter(fmt=formatter)
 
-    for logger in (getLogger(), *map(getLogger, root.manager.loggerDict)):
-        logger.handlers.clear()
-        logger.addHandler(handler)
-        logger.setLevel(level.upper())
-        logger.propagate = False
+    for local_logger in (
+        getLogger(),
+        *map(getLogger,
+            root.manager.loggerDict),
+    ):
+        local_logger.handlers.clear()
+        local_logger.addHandler(handler)
+        local_logger.setLevel(level.upper())
+        local_logger.propagate = False
 
     # disable logging config dictConfig
     logging.config.dictConfig = nothing_to_do
 
-    logger = structlog.get_logger()
-    logger.info(
+    logger.debug(
         "logging_configured",
         level=level,
         is_textual=is_textual,
+        wrap_tracebacks=wrap_tracebacks,
+        rich_tracebacks=bool(structlog.dev.rich),
         ignore_files=list(files),
         ignore_modules=list(modules),
     )

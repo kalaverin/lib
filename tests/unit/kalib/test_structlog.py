@@ -356,6 +356,40 @@ def test_configure_textual_mode_emits_console_output(
     assert ANSI_ESCAPE in output
 
 
+@pytest.mark.usefixtures("structlog_snapshot")
+def test_configure_without_rich_warns_and_uses_plain_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Given: textual traceback rendering while Rich is unavailable.
+    When: configure runs and an exception is logged.
+    Then: a warning is emitted and the standard traceback is rendered.
+    """
+    # --- Arrange ---
+    stream = io.StringIO()
+    monkeypatch.setattr(structlog.dev, "rich", None)
+    configure(
+        descriptor=stream,
+        is_textual=True,
+        wrap_tracebacks=True,
+    )
+    marker = "plain traceback marker"
+
+    # --- Act ---
+    try:
+        int(marker)
+    except ValueError:
+        get_logger().exception(marker)
+
+    # --- Assert ---
+    output = stream.getvalue()
+    assert "rich_not_installed" in output
+    assert "warning" in output
+    assert "exception_formatter=plain_traceback" in output
+    assert "ValueError" in output
+    assert marker in output
+
+
 def test_configure_int_level_is_coerced_to_uppercased_name(
     structlog_snapshot: StructlogSnapshot,
 ) -> None:
