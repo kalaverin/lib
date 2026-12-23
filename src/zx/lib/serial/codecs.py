@@ -12,9 +12,8 @@ from typing import ClassVar, Literal
 
 import base58
 
+from zx.char import Charset, char
 from zx.lib.serial.errors import DeserializeError
-from zx.str import varchar
-from zx.str.varchar import Charset
 
 type AlgorithmName = Literal["base16", "base32", "base58", "base64", "base85"]
 
@@ -101,7 +100,7 @@ def encode(
     algorithm = Algorithm(algo)
     codec = Codecs.Mapping[algorithm]
     header = bytes([ORDER.index(algorithm)])
-    body = varchar.to_bytes(codec.encode(obj), codec.charset)
+    body = char.to_bytes(codec.encode(obj), codec.charset)
     return header + body
 
 
@@ -118,4 +117,4 @@ def decode(obj: bytes) -> bytes:
         raise DeserializeError(msg) from exc
 
     codec = Codecs.Mapping[algorithm]
-    return codec.decode(varchar.to_text(obj[1:], codec.charset))
+    return codec.decode(char.to_text(obj[1:], codec.charset))

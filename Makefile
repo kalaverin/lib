@@ -1,4 +1,8 @@
-.PHONY: check default help install lint test
+.PHONY: venv check default help install lint test upgrade
+
+venv:
+	@uv venv --clear
+	@uv sync --all-packages
 
 help:
 	@just default
@@ -93,5 +97,13 @@ publish:
 	@uv run uv-publish --repo kalib
 	@rm -rf dist/ || true
 
+upgrade:
+	@uvx uv-bump
+	@uv lock --upgrade --refresh
+	@uvx pre-commit autoupdate --config etc/pre-commit.yaml
+	@make venv
+
 %:
 	@just $@
+
+.DEFAULT_GOAL := default

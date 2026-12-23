@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from orjson import loads as to_orjson
 
-from zx.str import varchar
+from zx.char import char
 
 if TYPE_CHECKING:
     import feedparser
@@ -41,11 +41,11 @@ type Decoder = Callable[[bytes], Any]  # type: ignore[explicit-any]
 
 
 def to_bytes(content: bytes, /) -> bytes:
-    return varchar.to_bytes(content)
+    return char.to_bytes(content)
 
 
 def to_text(content: bytes, /) -> str:
-    return varchar.to_text(content)
+    return char.to_text(content)
 
 
 def to_feed(content: bytes, /) -> feedparser.FeedParserDict:

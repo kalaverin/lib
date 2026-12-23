@@ -21,11 +21,11 @@ from typing import (
     overload,
 )
 
+from zx.char import char
 from zx.core import Who
 from zx.lib.hypertext.exceptions import ExpectedStatus, HTTPError
 from zx.lib.hypertext.response import decoders
 from zx.lib.serial.json import stringify
-from zx.str import varchar
 
 if TYPE_CHECKING:
     import builtins
@@ -287,7 +287,7 @@ class Response[B]:
             return MimeType(None, None)
 
         try:
-            if detected := varchar(self.content).mime:
+            if detected := char(self.content).mime:
                 result = MimeType(
                     type=detected["type"],
                     text=detected.get("description"),

@@ -138,7 +138,7 @@ repos:
         args:
           - --pytest-test-first
   - repo: https://github.com/sirosen/texthooks
-    rev: 0.7.1
+    rev: 1.0.0
     hooks:
       - id: fix-spaces
         name: replace multiple spaces with a single space
@@ -147,7 +147,7 @@ repos:
       - id: forbid-bidi-controls
         name: forbid bidirectional control characters
   - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
-    rev: v2.16.0
+    rev: v2.17.0
     hooks:
       - id: pretty-format-ini
         name: pretty format ini files
@@ -188,7 +188,7 @@ repos:
         name: remove tabs
         exclude: (Makefile)$
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.21.2
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
         name: upgrade python syntax

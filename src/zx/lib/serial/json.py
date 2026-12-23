@@ -30,12 +30,12 @@ from orjson import (
 from orjson import dumps as dumps_function
 from orjson import loads as loads_function
 
+from zx.char import char
 from zx.core import Is, Who
 from zx.core.classes import Missing, Nothing
 from zx.lib.datetime import dt
 from zx.lib.serial.errors import SerializationError
 from zx.lib.serial.registry import SERIALIZER_REGISTRY
-from zx.str import varchar
 
 __all__ = (
     "dumps",
@@ -237,7 +237,7 @@ def encode_object(  # noqa: PLR0911
         return None
 
     if isinstance(obj, bytes):
-        return varchar.to_text(obj)
+        return char.to_text(obj)
 
     if isinstance(obj, str):
         return obj
@@ -297,7 +297,7 @@ def stringify(
         The JSON payload as text.
     """
     try:
-        return varchar.to_text(
+        return char.to_text(
             to_json(
                 obj,
                 minify=minify,
@@ -312,7 +312,7 @@ def stringify(
             extra={"object": Who.Cast(obj)},
         )
 
-    return varchar.to_text(
+    return char.to_text(
         to_json(
             obj,
             minify=minify,

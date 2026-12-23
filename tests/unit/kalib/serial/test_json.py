@@ -611,7 +611,7 @@ def test_dumps_binary_bytes_raise_type_error() -> None:
     When: they are dumped at the top level.
     Then: TypeError surfaces from orjson's native bytes handling — orjson
         serializes bytes itself and never reaches the default hook, so the
-        varchar decoding path is bypassed entirely.
+        char decoding path is bypassed entirely.
     """
     # --- Arrange ---
 
