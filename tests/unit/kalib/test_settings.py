@@ -370,7 +370,7 @@ def test_show_environment_logs_model_dump_in_environment_event(
         show_environment(app_config)
 
     # --- Assert ---
-    assert "Environment variables" in caplog.messages
+    assert "environment_variables" in caplog.messages
     variables_record = next(
         record
         for record in caplog.records
@@ -494,8 +494,8 @@ def test_show_environment_with_corrupt_packages_json_still_logs_variables(
         show_environment(app_config)
 
     # --- Assert ---
-    assert "Environment variables" in caplog.messages
-    assert "Used libraries" not in caplog.messages
+    assert "environment_variables" in caplog.messages
+    assert "used_libraries" not in caplog.messages
 
 
 def test_show_environment_with_incomplete_entries_skips_used_libraries(
@@ -522,8 +522,8 @@ def test_show_environment_with_incomplete_entries_skips_used_libraries(
         show_environment(app_config)
 
     # --- Assert ---
-    assert "Used libraries" not in caplog.messages
-    assert "Environment variables" in caplog.messages
+    assert "used_libraries" not in caplog.messages
+    assert "environment_variables" in caplog.messages
 
 
 def test_show_environment_used_libraries_carries_app_and_version(

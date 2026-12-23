@@ -24,14 +24,13 @@ from structlog.stdlib import (
 )
 
 from zx.core import Who
+from zx.lib.serial.json import ORJSON_DEFAULT_OPTIONS
 from zx.lib.structlog import (
-    DEFAULT_JSON_OPTIONS,
     DEFAULT_PROCESSORS,
     SuppressSpamFilter,
     configure,
     frozenset_from_env,
     get_logger,
-    is_serializable,
     nothing_to_do,
     static_processor,
 )
@@ -163,38 +162,6 @@ def test_static_processor_empty_dict_receives_all_fields(
 
     # --- Assert ---
     assert result == fields
-
-
-# --- helpers: is_serializable ---
-
-
-def test_is_serializable_dict_returns_true(
-    fake: Faker,
-) -> None:
-    """
-    Given: a plain dict with a faker-generated value.
-    When: is_serializable checks it.
-    Then: True is returned.
-    """
-    # --- Arrange ---
-    value = {"name": fake.name()}
-
-    # --- Act / Assert ---
-    assert is_serializable(value) is True
-
-
-def test_is_serializable_unregistered_object_returns_false() -> None:
-    """
-    Given: an instance of a throwaway class absent from SERIALIZER_REGISTRY.
-    When: is_serializable checks it.
-    Then: False is returned without registering anything.
-    """
-    # --- Arrange ---
-
-    class Unregistered: ...
-
-    # --- Act / Assert ---
-    assert is_serializable(Unregistered()) is False
 
 
 # --- SuppressSpamFilter ---
@@ -352,7 +319,7 @@ def test_configure_textual_mode_emits_console_output(
 
     # --- Assert ---
     output = stream.getvalue()
-    assert "structlog configured" in output
+    assert "structlog_configured" in output
     assert ANSI_ESCAPE in output
 
 
@@ -529,26 +496,6 @@ def test_frozenset_from_env_preserves_unicode_and_glob_tokens(
     assert result == expected
 
 
-# --- edge cases: is_serializable ---
-
-
-def test_is_serializable_nested_unserializable_returns_false() -> None:
-    """
-    Given: a container with an unregistered object nested inside.
-    When: is_serializable checks it.
-    Then: the TypeError from the nested leaf propagates and False is
-        returned.
-    """
-
-    # --- Arrange ---
-    class Unregistered: ...
-
-    value = {"items": [Unregistered()]}
-
-    # --- Act / Assert ---
-    assert is_serializable(value) is False
-
-
 # --- edge cases: SuppressSpamFilter ---
 
 
@@ -714,7 +661,7 @@ def test_configure_unknown_int_level_raises_value_error(
     stream = io.StringIO()
 
     # --- Act / Assert ---
-    with pytest.raises(ValueError, match="Unknown level"):
+    with pytest.raises(KeyError, match="15"):
         configure(level=15, descriptor=stream)
 
 
@@ -723,17 +670,19 @@ def test_configure_unknown_int_level_raises_value_error(
 
 def test_default_json_options_pin_orjson_mask() -> None:
     """
-    Given: the module-level DEFAULT_JSON_OPTIONS constant.
+    Given: the module-level ORJSON_DEFAULT_OPTIONS constant.
     When: it is compared against the orjson flags named in the source.
     Then: the composition matches exactly.
     """
     # --- Arrange / Act / Assert ---
-    assert DEFAULT_JSON_OPTIONS == (
-        orjson.OPT_SORT_KEYS
-        | orjson.OPT_NAIVE_UTC
+    assert ORJSON_DEFAULT_OPTIONS == (
+        orjson.OPT_NAIVE_UTC
+        | orjson.OPT_NON_STR_KEYS
         | orjson.OPT_SERIALIZE_DATACLASS
         | orjson.OPT_SERIALIZE_NUMPY
         | orjson.OPT_SERIALIZE_UUID
+        | orjson.OPT_SORT_KEYS
+        | orjson.OPT_STRICT_INTEGER
     )
 
 

@@ -2,7 +2,7 @@
 
 venv:
 	@uv venv --clear
-	@uv sync --all-packages
+	@uv sync --all-packages --all-extras
 
 help:
 	@just default
